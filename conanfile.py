@@ -59,6 +59,10 @@ class ProjectConan(ConanFile):
         )
         cmake.build()
 
+
+    def requirements(self):
+        self.requires("slotthreadsafe/0.6.3@systic/stable")
+
     def build_requirements(self):
         self.test_requires("gtest/1.14.0")
         self.test_requires("benchmark/1.8.3")

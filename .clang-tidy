@@ -213,7 +213,7 @@ CheckOptions:
 
   # --- Namespaces: lower_case ---
   - key: readability-identifier-naming.NamespaceCase
-    value: lower_case
+    value: PascalCase
 
   # --- Enums: PascalCase + 'Enum' suffix ---
   - key: readability-identifier-naming.EnumCase

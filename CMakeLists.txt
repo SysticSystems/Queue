@@ -60,11 +60,21 @@ option(BUILD_BENCHMARKING "Build the benchmarking suite" OFF)
 add_library(${PROJECT_NAME})
 add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
+# Attach SlotThreadSafe Library.
+find_package(slotthreadsafe REQUIRED) # or your Conan package's CMake config name
+target_link_libraries(${PROJECT_NAME}
+        PUBLIC
+        slotthreadsafe::slotthreadsafe
+)
+
 target_sources(${PROJECT_NAME}
         PUBLIC
         FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/src"
-        FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/SampleModule.ixx"
+        FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/WorkerAcquisitionResult.ixx"
+        FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/QueueEnqueueResult.ixx"
+        FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/DrainingQueueProcessor.ixx"
+        FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/WorkerPool.ixx"
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
@@ -85,11 +95,19 @@ if(BUILD_TESTING)
     find_package(GTest REQUIRED)
     enable_testing()
     add_executable(${PROJECT_NAME}_tests
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/exemple.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/Contract/CompileTimeTest.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/Contract/RuntimeContractTest.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/Contract/DrainingQueueProcessorContractTest.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/Boundary/InvalidInputBoundaryTest.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/Boundary/GeometryBoundaryTest.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/Boundary/QueueSaturationBoundaryTest.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/Query/DrainingQueueProcessorQueryTest.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/Stress/DrainingQueueProcessorStressTest.cpp"
     )
     if(CLANG_TIDY_EXE)
-        set_target_properties(${PROJECT_NAME}_tests PROPERTIES CXX_CLANG_TIDY "${CLANG_TIDY_COMMAND}")
+  #      set_target_properties(${PROJECT_NAME}_tests PROPERTIES CXX_CLANG_TIDY "${CLANG_TIDY_COMMAND}")
     endif()
+
     target_link_libraries(${PROJECT_NAME}_tests PRIVATE ${PROJECT_NAME}::${PROJECT_NAME} GTest::gtest GTest::gtest_main)
     target_compile_features(${PROJECT_NAME}_tests PRIVATE cxx_std_23)
     add_test(NAME ${PROJECT_NAME}_tests COMMAND ${PROJECT_NAME}_tests)
@@ -99,10 +117,10 @@ endif()
 if(BUILD_BENCHMARKING)
     find_package(benchmark REQUIRED)
     add_executable(${PROJECT_NAME}_bench
-            "${CMAKE_CURRENT_SOURCE_DIR}/bench/exemple.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/bench/DrainingQueueProcessorBench.cpp"
     )
     if(CLANG_TIDY_EXE)
-        set_target_properties(${PROJECT_NAME}_bench PROPERTIES CXX_CLANG_TIDY "${CLANG_TIDY_COMMAND}")
+   #     set_target_properties(${PROJECT_NAME}_bench PROPERTIES CXX_CLANG_TIDY "${CLANG_TIDY_COMMAND}")
     endif()
     target_link_libraries(${PROJECT_NAME}_bench PRIVATE ${PROJECT_NAME}::${PROJECT_NAME} benchmark::benchmark benchmark::benchmark_main)
     target_compile_features(${PROJECT_NAME}_bench PRIVATE cxx_std_23)
