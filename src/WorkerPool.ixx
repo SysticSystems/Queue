@@ -47,15 +47,40 @@ class WorkerPool {
             this->drainAndJoin();
         }
 
+        /**
+         * @Goal Disable copy and move semantics for WorkerPool to prevent accidental resource sharing.
+         * @Kind DeletedOperations
+         * @Complexity O(1).
+         */
         WorkerPool(const WorkerPool&) = delete;
+
+        /**
+         * @Goal Disable copy and move semantics for WorkerPool to prevent accidental resource sharing.
+         * @Kind DeletedOperations
+         * @Complexity O(1).
+         */
         WorkerPool& operator=(const WorkerPool&) = delete;
+
+        /**
+         * @Goal Disable move semantics for WorkerPool to prevent accidental resource sharing.
+         * @Kind DeletedOperations
+         * @Complexity O(1).
+         */
         WorkerPool(WorkerPool&&) noexcept = delete;
+
+        /**
+         * @Goal Disable move semantics for WorkerPool to prevent accidental resource sharing.
+         * @Kind DeletedOperations
+         * @Complexity O(1).
+         */
         WorkerPool& operator=(WorkerPool&&) noexcept = delete;
 
         /**
          * @Goal Spawn or reuse a worker in the first free entry to execute callback and mark completion.
          * @Kind Mutator
          * @Complexity O(T_MaxWorkers).
+         * @param callback The function to execute in the worker thread.
+         * @return A WorkerAcquisitionResult indicating whether a new worker was acquired or if waiting is required.
          */
         [[nodiscard]] WorkerAcquisitionResult run(std::function<void()> callback) {
             if (!callback) {
@@ -97,6 +122,7 @@ class WorkerPool {
          * @Goal Query whether the worker pool currently has active workers.
          * @Kind Query
          * @Complexity O(WordCount).
+         * @return True if there are active workers; otherwise, false.
          */
         [[nodiscard]] bool isRunning() const noexcept {
             return this->getNumberOfActiveWorker() > 0;
@@ -106,6 +132,7 @@ class WorkerPool {
          * @Goal Return an approximate snapshot of active workers across all bitmask words at time t.
          * @Kind Query
          * @Complexity O(WordCount).
+         * @return The number of active workers in the pool.
          */
         [[nodiscard]] std::size_t getNumberOfActiveWorker() const noexcept {
             std::size_t numberOfActiveWorkers = 0;
@@ -140,10 +167,20 @@ class WorkerPool {
         }
 
     private:
+        /**
+         * @Goal Calculate the number of 64-bit words needed to represent T_MaxWorkers.
+         */
         static constexpr std::size_t WordCount =
             (static_cast<std::size_t>(T_MaxWorkers) + 63ULL) >> 6;
 
+        /**
+         * @Goal Store worker threads in a vector of optional jthreads, allowing for dynamic spawning and joining.
+         */
         std::vector<std::optional<std::jthread>> workers;
+
+        /**
+         * @Goal Store completion status for each worker in a vector of 64-bit atomic bitmasks.
+         */
         std::atomic<std::uint64_t> completionBitmask[WorkerPool::WordCount]{};
 
         /**

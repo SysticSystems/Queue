@@ -16,10 +16,13 @@ class ProjectConan(ConanFile):
     )
 
     def set_name(self):
-        project_name = os.path.basename(os.path.normpath(self.recipe_folder))
+        project_name = (
+                os.environ.get("PROJECT_NAME")
+                or os.path.basename(os.path.normpath(self.recipe_folder))
+        ).strip().lower()
         if not re.fullmatch(r"[a-z][a-z0-9_]*", project_name):
             raise RuntimeError(
-                f"[PROJECT CONFIG ERROR] Project directory name '{project_name}' "
+                f"[PROJECT CONFIG ERROR] Project name '{project_name}' "
                 "must match ^[a-z][a-z0-9_]*$. Create the project with a lowercase "
                 "name starting with a letter."
             )
@@ -71,8 +74,15 @@ class ProjectConan(ConanFile):
         cmake = CMake(self)
         cmake.install()
 
+
     def package_info(self):
         self.cpp_info.libs = [self.name]
-        self.cpp_info.set_property(
-            "cmake_target_name", f"{self.name}::{self.name}"
-        )
+        bmi_dir = os.path.join(self.package_folder, "bmi")
+
+        self.cpp_info.cxxflags = [
+            f"-fmodule-file=Systic.System.Concurrency.Asynchronous.Queue.DrainingQueueProcessor={bmi_dir}/Systic.System.Concurrency.Asynchronous.Queue.DrainingQueueProcessor.pcm",
+            f"-fmodule-file=Systic.System.Concurrency.Asynchronous.Queue.DrainingQueueProcessor:QueueEnqueueResult={bmi_dir}/Systic.System.Concurrency.Asynchronous.Queue.DrainingQueueProcessor-QueueEnqueueResult.pcm",
+            f"-fmodule-file=Systic.System.Concurrency.Asynchronous.Queue.DrainingQueueProcessor:WorkerAcquisitionResult.ixx={bmi_dir}/Systic.System.Concurrency.Asynchronous.Queue.DrainingQueueProcessor-WorkerAcquisitionResult.pcm",
+        ]
+
+        self.cpp_info.set_property("cmake_target_name", f"{self.name}::{self.name}")

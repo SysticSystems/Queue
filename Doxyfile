@@ -42,11 +42,11 @@ EXCLUDE_PATTERNS       = */build/* \
 #---------------------------------------------------------------------------
 # Custom Tag Mappings (Documentation Contract Aliases)
 #---------------------------------------------------------------------------
-ALIASES += objectif="@par Objectif:"
-ALIASES += recommendedUsage="@par Recommended Usage:"
-ALIASES += unrecommendedUsage="@par Unrecommended Usage:"
-ALIASES += complexity="@par Complexity:"
-
+ALIASES += "Goal=@par Goal:"
+ALIASES += "Kind=@par Kind:"
+ALIASES += "RecommendedUsage=@par Recommended Usage:"
+ALIASES += "UnrecommendedUsage=@par Unrecommended Usage:"
+ALIASES += "Complexity=@par Complexity:"
 #---------------------------------------------------------------------------
 # Graphviz / Dot Dependency Options (Fully disabled to prevent dot errors)
 #---------------------------------------------------------------------------
